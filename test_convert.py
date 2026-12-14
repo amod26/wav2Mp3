@@ -49,6 +49,7 @@ class ConvertTest(unittest.TestCase):
         media.mkdir(parents=True)
         (media / "vo.wav").write_bytes(b"\0")
         self.assertEqual(app.find_wav_files(self.dir), [self.wav])
+        self.assertEqual(app.find_wav_files(song / "Audio Files"), [])   # dropped directly
 
     def test_dropped_package_is_not_converted(self):
         inside = self.dir / "Mix.logicx" / "Media" / "Audio Files"

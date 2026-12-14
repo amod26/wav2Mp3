@@ -74,8 +74,11 @@ def find_wav_files(root):
     leaves on USB drives (they aren't real audio), anything inside an
     app or project package, and the subfolders of a Logic project saved
     as a folder (Song/Song.logicx next to Song/Audio Files)."""
-    # A package dropped on the window (or a folder inside one) is the root itself.
-    if any(part.endswith(PACKAGE_SUFFIXES) for part in Path(root).resolve().parts):
+    # The dropped folder itself may be a package, sit inside one, or sit inside
+    # a folder-saved Logic project (a parent folder that holds a .logicx).
+    root = Path(root).resolve()
+    if (any(part.endswith(PACKAGE_SUFFIXES) for part in root.parts)
+            or any(next(q.glob("*.logicx"), None) for q in root.parents)):
         return []
     found = []
     for dirpath, dirnames, filenames in os.walk(root):
