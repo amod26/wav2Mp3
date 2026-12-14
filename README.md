@@ -1,94 +1,98 @@
 # wav2Mp3 🚀
 
-**A one-click Mac app that converts every WAV in a folder to MP3**, multi-threaded, keeping your folder structure and showing how much space you saved.
+**A native Mac app that converts WAV files to MP3**: drop in a folder or some files, click Convert, and see how much space you saved.
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![macOS](https://img.shields.io/badge/macOS-app-lightgrey.svg)](#-build-the-app)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
+[![macOS](https://img.shields.io/badge/macOS-11%2B-lightgrey.svg)](#-build-the-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 📖 Full guide: see the [wiki](../../wiki).
 
+![The WAV to MP3 window](docs/images/main-window.png)
+
 ## ✨ Features
 
-- 🖱️ **Mac app**: choose a folder, click **Convert**, read the stats. No Terminal.
-- 📦 **Nothing to install** for people you share it with: ffmpeg is built into the app.
-- 🔥 **Multi-threaded**: up to 8 files at once
-- 📁 **Preserves folder structure**: `Music/Sub/song.wav` → `Music/Sub/song.mp3`
-- ⚡ **192 kbps MP3** output
-- 🗑️ **Optional delete** of the original WAVs (asks to confirm first)
-- 📊 **Progress bar and summary**: files converted, skipped and failed, time, before/after size
-- 🔒 **Safe**: a failed conversion keeps its WAV and never leaves a half-written MP3
+- 🖱️ **Native Mac window** with light and dark mode: drag and drop a folder or WAV files, or use **Choose Folder…** / **Choose Files…**
+- ⌨️ **Keyboard shortcuts**: ⌘O folder, ⇧⌘O files, ↩ Convert
+- 📦 **Nothing to install** for people you share the built app with: ffmpeg is inside it
+- 🔥 **Parallel**: one file per CPU core at a time
+- 📁 **Keeps your folder structure**: `Music/Sub/song.wav` → `Music/Sub/song.mp3`
+- 🗑️ **Optional delete** of the original WAVs, off by default and confirmed before it starts
+- 🔒 **Safe**: a failed conversion keeps its WAV and never leaves a half-written MP3; WAVs inside app or Logic/GarageBand project packages are never touched
+- 📊 **Summary**: files converted, skipped and failed, time, and WAV vs MP3 size
 
 ## 🖥️ Use the app
 
 1. Open **WAV to MP3**.
-2. Click **Choose Folder…** and pick the folder (USB drives are under `/Volumes`).
-3. Tick or untick **Delete original WAV files after converting**.
-4. Click **Convert**.
+2. Drop a folder or WAV files onto the window, or use **Choose Folder…** / **Choose Files…**.
+3. Tick **Delete WAVs after converting** if you want the originals removed.
+4. Click **Convert** (or press Return).
+
+![The delete confirmation](docs/images/delete-confirmation.png)
 
 ```
-📁 Initial folder size: 1245.3 MB
 Found 247 WAV files. Using 8 workers…
 Done: song1.wav → song1.mp3 (1.2s)
 
-🚀 SUMMARY
+★ SUMMARY
 ✅ 245/247 files converted   ⚠️ 2 failed
 ⏱️  Total time: 45.2s (0.18s/file avg)
-💾 Before: 1245.3 MB → After: 623.1 MB
-📉 Saved: 622.2 MB (50.0% smaller!)
+♪ Original WAVs: 1245.3 MB → New MP3s: 140.6 MB (89% smaller)
+▼ Freed 1104.7 MB (WAVs deleted)
 ```
+
+To stop early, close the window or press ⌘Q and confirm. Files not yet started are left alone.
+
+## ▶️ Run it without building
+
+Double-click **`Open WAV to MP3.command`**. The first time, it installs Python from python.org if the Mac has none, and sets up the window toolkit (PyObjC) in a private folder. After that it opens straight away.
 
 ## 🔨 Build the app
 
-Once, on a Mac with Python 3:
+Once, on a Mac with Python 3.9 or newer:
 
 ```bash
 python3 wav2mp3_app.py --build
 ```
 
-This downloads the build tools into a private `.build-env` folder, bundles a standalone ffmpeg, and puts these in `dist/`:
+This puts the build tools in a private `.build-env` folder, bundles a standalone ffmpeg, and creates in `dist/`:
 
 - `WAV to MP3.app`: drag it into Applications
 - `WAV to MP3.zip`: send this to other people
-
-If it says Tkinter is missing (Homebrew Python): `brew install python-tk`.
 
 ### Sharing notes
 
 - The app runs on the same kind of Mac it was built on (Apple Silicon or Intel).
 - It isn't signed with an Apple Developer ID, so the first time it's opened macOS says it can't verify it. Click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Only needed once.
 
-## ▶️ Run without building
-
-```bash
-brew install ffmpeg
-python3 wav2mp3_app.py
-```
-
 ## ⚙️ Settings
 
 At the top of `wav2mp3_app.py`:
 
-| Setting         | Default         | Description                                        |
-| --------------- | --------------- | -------------------------------------------------- |
-| `BITRATE`       | `192k`          | MP3 quality (128k, 256k, 320k)                     |
-| `MAX_WORKERS`   | min(8, CPUs)    | Files converted at once                            |
-| `SKIP_PATTERNS` | `[]`            | Skip files whose names contain these words, e.g. `["prefinal", "backup"]` |
+| Setting            | Default                         | Description                                  |
+| ------------------ | ------------------------------- | -------------------------------------------- |
+| `BITRATE`          | `192k`                          | MP3 quality (128k, 256k, 320k)               |
+| `MAX_WORKERS`      | number of CPU cores             | Files converted at once                      |
+| `PACKAGE_SUFFIXES` | `.app`, `.logicx`, `.band`      | Packages whose WAVs are never touched        |
 
 ## 🧪 Tests
 
 ```bash
-python3 -m unittest test_wav2mp3
+python3 test_convert.py
 ```
+
+They use a fake ffmpeg, so no audio files or ffmpeg install are needed.
 
 ## 🔍 Troubleshooting
 
 | Problem | Fix |
 | ------- | --- |
+| "Apple could not verify…" on first open | **System Settings → Privacy & Security → Open Anyway** |
+| "The window needs PyObjC" | Open it with `Open WAV to MP3.command`, or run `python3 -m pip install pyobjc-framework-Cocoa` |
 | "ffmpeg not found" | Only when running the script directly: `brew install ffmpeg`. The built app has its own. |
-| "No WAV files found" | Check the folder. Subfolders are scanned; hidden `._` files from USB drives are ignored on purpose. |
-| A file shows `ERROR` | The file isn't valid audio. Its WAV is kept; the error says why. |
-| A WAV is skipped | An MP3 with the same name already exists, or the name matches `SKIP_PATTERNS`. |
+| "No WAV files found" | Check the folder. Subfolders are included; hidden `._` files and WAVs inside app/project packages are skipped on purpose. |
+| A file shows `ERROR` (in red) | The file isn't valid audio. Its WAV is kept. |
+| A WAV was skipped | Its MP3 already exists and delete is off. With delete on, the MP3 is re-made first. |
 
 ## 💾 License
 
