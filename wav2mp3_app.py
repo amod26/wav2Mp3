@@ -37,6 +37,9 @@ MAX_WORKERS = min(8, os.cpu_count() or 4)
 # Example: SKIP_PATTERNS = ["test", "draft"]
 SKIP_PATTERNS = []
 
+# Set when the window closes: files not yet started are left alone.
+STOP = threading.Event()
+
 
 # ------------------------------------------------------------ conversion -----
 def find_ffmpeg():
@@ -85,6 +88,8 @@ def find_wav_files(root):
 
 def convert_single_wav(wav_path, ffmpeg, delete_original):
     """Returns (status, message); status is 'done', 'skipped' or 'error'."""
+    if STOP.is_set():
+        return "skipped", f"Cancelled: {wav_path.name}"
     name_lower = wav_path.name.lower()
     if any(pat.lower() in name_lower for pat in SKIP_PATTERNS):
         return "skipped", f"Skipping: {wav_path.name}"
@@ -180,6 +185,8 @@ class App:
         self.count = 0
 
         root.title("WAV to MP3")
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        root.createcommand("tk::mac::Quit", self.close)   # Cmd-Q skips WM_DELETE_WINDOW
         root.geometry("680x520")
         root.minsize(520, 400)
 
@@ -218,6 +225,11 @@ class App:
         self.output.insert("end", text + "\n")
         self.output.see("end")
         self.output.configure(state="disabled")
+
+    def close(self):
+        # Files already converting finish safely (.part + rename); the rest are skipped.
+        STOP.set()
+        self.root.destroy()
 
     def set_busy(self, busy):
         state = "disabled" if busy else "normal"

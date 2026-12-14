@@ -61,6 +61,13 @@ class ConvertTest(unittest.TestCase):
         self.assertIn(("progress", "Skipping: Song PREFINAL.wav"), events)
         self.assertFalse((self.root / "Song PREFINAL.mp3").exists())
 
+    def test_stop_skips_remaining_files(self):
+        app.STOP.set()
+        self.addCleanup(app.STOP.clear)
+        self.run_job(delete=True)
+        self.assertTrue((self.root / "a.wav").exists())
+        self.assertFalse(list(self.root.rglob("*.mp3")))
+
 
 if __name__ == "__main__":
     unittest.main()
