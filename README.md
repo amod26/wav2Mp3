@@ -1,115 +1,95 @@
 # wav2Mp3 🚀
 
-**Ultra-fast, multi-threaded WAV to MP3 converter** that preserves folder structure, skips specified files, deletes originals, and shows space savings!
+**A one-click Mac app that converts every WAV in a folder to MP3**, multi-threaded, keeping your folder structure and showing how much space you saved.
 
-[![Python](https://img.shields.io/badge/Python-3.7%2B-blue.svg)](https://www.python.org/)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-brightgreen.svg)](https://ffmpeg.org/)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![macOS](https://img.shields.io/badge/macOS-app-lightgrey.svg)](#-build-the-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+📖 Full guide: see the [wiki](../../wiki).
 
 ## ✨ Features
 
-- 🔥 **5-10x faster** with multiprocessing (8+ threads by default)
-- 📁 **Preserves folder structure** - `Music/Sub/song.wav` → `Music/Sub/song.mp3`
-- ⚡ **192kbps MP3** output (configurable)
-- 🗑️ **Auto-deletes** WAV files after successful conversion
-- ⏱️ **Per-file + total timing** with avg speed
-- 💾 **Space savings report** (before/after folder size)
-- ✅ **Smart skipping** - existing MP3s + custom patterns
-- 🔒 **Error-safe** - failed conversions keep original WAVs
-- 📊 **Detailed summary** with stats
+- 🖱️ **Mac app**: choose a folder, click **Convert**, read the stats. No Terminal.
+- 📦 **Nothing to install** for people you share it with: ffmpeg is built into the app.
+- 🔥 **Multi-threaded**: up to 8 files at once
+- 📁 **Preserves folder structure**: `Music/Sub/song.wav` → `Music/Sub/song.mp3`
+- ⚡ **192 kbps MP3** output
+- 🗑️ **Optional delete** of the original WAVs (asks to confirm first)
+- 📊 **Progress bar and summary**: files converted, skipped and failed, time, before/after size
+- 🔒 **Safe**: a failed conversion keeps its WAV and never leaves a half-written MP3
 
-## 📊 Sample Output
+## 🖥️ Use the app
 
-📁 Initial folder size: 1,245.3 MB
-Found 247 WAV files. Using 8 workers...
+1. Open **WAV to MP3**.
+2. Click **Choose Folder…** and pick the folder (USB drives are under `/Volumes`).
+3. Tick or untick **Delete original WAV files after converting**.
+4. Click **Convert**.
 
-🚀 SUMMARY:
-✅ 245/247 files converted
-⏱️ Total time: 45.2s (0.18s/file avg)
-💾 Before: 1,245.3 MB → 623.1 MB
-📉 Saved: 622.2 MB (50.0% smaller!)
+```
+📁 Initial folder size: 1245.3 MB
+Found 247 WAV files. Using 8 workers…
 Done: song1.wav → song1.mp3 (1.2s)
-Skipping (Prefinal): Prefinal.wav
 
+🚀 SUMMARY
+✅ 245/247 files converted   ⚠️ 2 failed
+⏱️  Total time: 45.2s (0.18s/file avg)
+💾 Before: 1245.3 MB → After: 623.1 MB
+📉 Saved: 622.2 MB (50.0% smaller!)
+```
 
-## 🚀 Quick Start
+## 🔨 Build the app
 
-### 1. Prerequisites
+Once, on a Mac with Python 3:
 
 ```bash
-# Install FFmpeg (required for MP3 encoding)
-# Windows: Download from gyan.dev/ffmpeg  
-# Mac: brew install ffmpeg
-# Linux: sudo apt install ffmpeg
-
-# Verify FFmpeg
-ffmpeg -version
+python3 wav2mp3_app.py --build
 ```
-### 2. Usage
+
+This downloads the build tools into a private `.build-env` folder, bundles a standalone ffmpeg, and puts these in `dist/`:
+
+- `WAV to MP3.app`: drag it into Applications
+- `WAV to MP3.zip`: send this to other people
+
+If it says Tkinter is missing (Homebrew Python): `brew install python-tk`.
+
+### Sharing notes
+
+- The app runs on the same kind of Mac it was built on (Apple Silicon or Intel).
+- It isn't signed with an Apple Developer ID, so the first time it's opened macOS says it can't verify it. Click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Only needed once.
+
+## ▶️ Run without building
+
+```bash
+brew install ffmpeg
+python3 wav2mp3_app.py
 ```
-# Save script as wav2mp3.py, edit YOUR_FILE_PATH, then:
-cd /path/to/your/music
-python wav2mp3.py
+
+## ⚙️ Settings
+
+At the top of `wav2mp3_app.py`:
+
+| Setting         | Default         | Description                                        |
+| --------------- | --------------- | -------------------------------------------------- |
+| `BITRATE`       | `192k`          | MP3 quality (128k, 256k, 320k)                     |
+| `MAX_WORKERS`   | min(8, CPUs)    | Files converted at once                            |
+| `SKIP_PATTERNS` | `[]`            | Skip files whose names contain these words, e.g. `["prefinal", "backup"]` |
+
+## 🧪 Tests
+
+```bash
+python3 -m unittest test_wav2mp3
 ```
-### 3. Customize
-```
-# Edit these lines:
-fast_convert_wav_to_mp3(
-    'YOUR_FILE_PATH',  # Your music folder
-    max_workers=8      # CPU cores (default: 8)
-)
 
-# Skip patterns (line 14):
-['Prefinal', 'backup']  # Add your patterns
-```
-⚙️ Configuration
-| Parameter     | Default | Description                          |
-| ------------- | ------- | ------------------------------------ |
-| bitrate       | 192k    | MP3 quality (128k, 256k, 320k)       |
-| max_workers   | 8       | Parallel threads (match CPU cores)   |
-| skip_patterns | []      | Filenames to skip (case-insensitive) |
+## 🔍 Troubleshooting
 
-🛠️ Advanced Usage
-```
-# Custom bitrate
-cmd = ['ffmpeg', '-i', str(wav_path), '-codec:a', 'mp3', '-b:a', '320k', '-y', str(mp3_path)]```
-```
-# Single folder
-fast_convert_wav_to_mp3('/path/to/folder', max_workers=4)```
-```
-# Dry-run (comment out wav_path.unlink())
-# print(f'Would convert: {wav_path.name}')
-```
-📈 Performance
-| Files | Sequential | Parallel (8 cores) | Speedup |
-| ----- | ---------- | ------------------ | ------- |
-| 100   | 3m 20s     | 25s                | 8x      |
-| 500   | 15m        | 1m 45s             | 9x      |
-| 1000  | 32m        | 3m 30s             | 9x      |
+| Problem | Fix |
+| ------- | --- |
+| "ffmpeg not found" | Only when running the script directly: `brew install ffmpeg`. The built app has its own. |
+| "No WAV files found" | Check the folder. Subfolders are scanned; hidden `._` files from USB drives are ignored on purpose. |
+| A file shows `ERROR` | The file isn't valid audio. Its WAV is kept; the error says why. |
+| A WAV is skipped | An MP3 with the same name already exists, or the name matches `SKIP_PATTERNS`. |
 
-🔍 Troubleshooting
-```"Couldn't find ffmpeg"
-# Add FFmpeg to PATH or install via package manager
-ffmpeg -version  # Should work
-
-"Permission denied"
-
-    Run as administrator or check file locks
-
-"No WAV files found"
-
-    Script scans *.wav recursively
-
-    Check YOUR_FILE_PATH points to correct folder
-
-📝 Edit Instructions
-
-    Replace YOUR_FILE_PATH → /path/to/your/music
-
-    Update skip patterns → ['Prefinal', 'backup']
-
-    Adjust workers → max_workers=16 (16-core CPU)
-```
-💾 License
+## 💾 License
 
 MIT License - see LICENSE © 2026
