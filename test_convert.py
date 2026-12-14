@@ -50,6 +50,13 @@ class ConvertTest(unittest.TestCase):
         (media / "vo.wav").write_bytes(b"\0")
         self.assertEqual(app.find_wav_files(self.dir), [self.wav])
 
+    def test_dropped_package_is_not_converted(self):
+        inside = self.dir / "Mix.logicx" / "Media" / "Audio Files"
+        inside.mkdir(parents=True)
+        (inside / "take1.wav").write_bytes(b"\0")
+        self.assertEqual(app.find_wav_files(self.dir / "Mix.logicx"), [])
+        self.assertEqual(app.find_wav_files(inside), [])
+
     def test_mac_dot_underscore_files_are_ignored(self):
         (self.dir / "._song.wav").write_bytes(b"mac metadata")
         self.assertEqual(app.find_wav_files(self.dir), [self.wav])
