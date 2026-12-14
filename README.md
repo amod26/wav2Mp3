@@ -18,7 +18,7 @@
 - 🔥 **Parallel**: one file per CPU core at a time
 - 📁 **Keeps your folder structure**: `Music/Sub/song.wav` → `Music/Sub/song.mp3`
 - 🗑️ **Optional delete** of the original WAVs, off by default and confirmed before it starts
-- 🔒 **Safe**: a failed conversion keeps its WAV and never leaves a half-written MP3; WAVs inside app or Logic/GarageBand project packages are never touched
+- 🔒 **Safe**: a failed conversion keeps its WAV and never leaves a half-written MP3; WAVs belonging to apps, Logic or GarageBand projects, and Final Cut Pro or iMovie libraries are never touched
 - 📊 **Summary**: files converted, skipped and failed, time, and WAV vs MP3 size
 
 ## 🖥️ Use the app
@@ -73,7 +73,7 @@ At the top of `wav2mp3_app.py`:
 | ------------------ | ------------------------------- | -------------------------------------------- |
 | `BITRATE`          | `192k`                          | MP3 quality (128k, 256k, 320k)               |
 | `MAX_WORKERS`      | number of CPU cores             | Files converted at once                      |
-| `PACKAGE_SUFFIXES` | `.app`, `.logicx`, `.band`      | Packages whose WAVs are never touched        |
+| `PACKAGE_SUFFIXES` | `.app`, `.logicx`, `.band`, `.fcpbundle`, `.imovielibrary` | Packages whose WAVs are never touched |
 
 ## 🧪 Tests
 
@@ -90,7 +90,7 @@ They use a fake ffmpeg, so no audio files or ffmpeg install are needed.
 | "Apple could not verify…" on first open | **System Settings → Privacy & Security → Open Anyway** |
 | "The window needs PyObjC" | Open it with `Open WAV to MP3.command`, or run `python3 -m pip install pyobjc-framework-Cocoa` |
 | "ffmpeg not found" | Only when running `wav2mp3_app.py` by hand: `brew install ffmpeg`. The built app and the launcher bring their own. |
-| "No WAV files found" | Check the folder. Subfolders are included; hidden `._` files and WAVs inside app/project packages are skipped on purpose. |
+| "No WAV files found" | Check the folder. Subfolders are included; hidden `._` files and WAVs belonging to apps, Logic/GarageBand projects and Final Cut/iMovie libraries are skipped on purpose. |
 | A file shows `ERROR` (in red) | The file isn't valid audio. Its WAV is kept. |
 | A WAV was skipped | Its MP3 already exists and delete is off. With delete on, the MP3 is re-made first. |
 

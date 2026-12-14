@@ -40,6 +40,16 @@ class ConvertTest(unittest.TestCase):
         (inside / "take1.wav").write_bytes(b"\0")
         self.assertEqual(app.find_wav_files(self.dir), [self.wav])
 
+    def test_folder_saved_logic_project_and_media_libraries_are_ignored(self):
+        song = self.dir / "Song"
+        (song / "Song.logicx").mkdir(parents=True)
+        (song / "Audio Files").mkdir()
+        (song / "Audio Files" / "take1.wav").write_bytes(b"\0")
+        media = self.dir / "Film.fcpbundle" / "Original Media"
+        media.mkdir(parents=True)
+        (media / "vo.wav").write_bytes(b"\0")
+        self.assertEqual(app.find_wav_files(self.dir), [self.wav])
+
     def test_mac_dot_underscore_files_are_ignored(self):
         (self.dir / "._song.wav").write_bytes(b"mac metadata")
         self.assertEqual(app.find_wav_files(self.dir), [self.wav])

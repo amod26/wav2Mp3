@@ -37,7 +37,7 @@ BITRATE = "192k"
 MAX_WORKERS = os.cpu_count() or 4
 # Folders macOS shows as single files (apps, music projects). WAVs inside
 # them belong to that app or project, so they are never touched.
-PACKAGE_SUFFIXES = (".app", ".logicx", ".band")
+PACKAGE_SUFFIXES = (".app", ".logicx", ".band", ".fcpbundle", ".imovielibrary")
 STOP = threading.Event()                              # set when the window closes
 
 
@@ -71,15 +71,18 @@ def find_ffmpeg():
 
 def find_wav_files(root):
     """All .wav/.WAV files, ignoring the hidden '._' files macOS
-    leaves on USB drives (they aren't real audio) and anything inside
-    an app or music-project package."""
-    return sorted(
-        p for p in Path(root).rglob("*")
-        if p.suffix.lower() == ".wav"
-        and not p.name.startswith("._")
-        and not any(part.endswith(PACKAGE_SUFFIXES) for part in p.parts)
-        and p.is_file()
-    )
+    leaves on USB drives (they aren't real audio), anything inside an
+    app or project package, and the subfolders of a Logic project saved
+    as a folder (Song/Song.logicx next to Song/Audio Files)."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        if any(d.endswith(".logicx") for d in dirnames):
+            dirnames[:] = []
+        else:
+            dirnames[:] = [d for d in dirnames if not d.endswith(PACKAGE_SUFFIXES)]
+        found += [Path(dirpath, f) for f in filenames
+                  if f.lower().endswith(".wav") and not f.startswith("._")]
+    return sorted(found)
 
 
 def convert_single_wav(wav_path, ffmpeg, delete_original):
