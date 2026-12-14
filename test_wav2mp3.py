@@ -1,6 +1,8 @@
 """Run with:  python3 -m unittest test_wav2mp3  (needs ffmpeg on PATH)"""
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 import wave
 from pathlib import Path
 
@@ -22,6 +24,7 @@ def make_wav(path, seconds=1):
 class ConvertTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
         make_wav(self.root / "a.wav")
         make_wav(self.root / "sub" / "B.WAV")
         (self.root / "._a.wav").write_bytes(b"mac metadata")   # must be ignored
@@ -50,6 +53,13 @@ class ConvertTest(unittest.TestCase):
         events = self.run_job(delete=False)                     # second run
         skipped = [d for k, d in events if k == "progress" and d.startswith("Skipping")]
         self.assertEqual(len(skipped), 2)
+
+    def test_skip_patterns_ignore_case(self):
+        make_wav(self.root / "Song PREFINAL.wav")
+        with mock.patch.object(app, "SKIP_PATTERNS", ["Prefinal"]):
+            events = self.run_job(delete=False)
+        self.assertIn(("progress", "Skipping: Song PREFINAL.wav"), events)
+        self.assertFalse((self.root / "Song PREFINAL.mp3").exists())
 
 
 if __name__ == "__main__":

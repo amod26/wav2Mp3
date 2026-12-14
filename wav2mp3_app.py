@@ -198,8 +198,9 @@ class App:
 
         opts = ttk.Frame(frame)
         opts.grid(row=2, column=0, sticky="ew")
-        ttk.Checkbutton(opts, text="Delete original WAV files after converting",
-                        variable=self.delete_var).pack(side="left")
+        self.delete_chk = ttk.Checkbutton(opts, text="Delete original WAV files after converting",
+                                          variable=self.delete_var)
+        self.delete_chk.pack(side="left")
         self.convert_btn = ttk.Button(opts, text="Convert", command=self.start)
         self.convert_btn.pack(side="right")
 
@@ -222,6 +223,7 @@ class App:
         state = "disabled" if busy else "normal"
         self.choose_btn.configure(state=state)
         self.convert_btn.configure(state=state)
+        self.delete_chk.configure(state=state)
 
     # -- actions
     def choose_folder(self):
@@ -247,7 +249,8 @@ class App:
                 "then open the app again.")
             return
 
-        if self.delete_var.get() and not messagebox.askyesno(
+        delete = self.delete_var.get()     # read once: Tk variables aren't thread-safe
+        if delete and not messagebox.askyesno(
                 "Delete originals?",
                 "Each WAV file will be permanently deleted after its MP3 is "
                 "created. This can't be undone.\n\nContinue?",
@@ -267,7 +270,7 @@ class App:
 
         def worker():
             try:
-                run_conversion(folder, ffmpeg, self.delete_var.get(), post)
+                run_conversion(folder, ffmpeg, delete, post)
             except Exception as e:
                 post("finished", [f"❌ Something went wrong: {e}"])
 
