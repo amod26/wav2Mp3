@@ -3,7 +3,7 @@
 **A native Mac app that converts WAV files to MP3**: drop in a folder or some files, click Convert, and see how much space you saved.
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![macOS](https://img.shields.io/badge/macOS-11%2B-lightgrey.svg)](#-build-the-app)
+[![macOS](https://img.shields.io/badge/macOS-12%2B-lightgrey.svg)](#-build-the-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 📖 Full guide: see the [wiki](../../wiki).
@@ -62,7 +62,7 @@ This puts the build tools in a private `.build-env` folder, bundles a standalone
 
 ### Sharing notes
 
-- The app runs on the same kind of Mac it was built on (Apple Silicon or Intel).
+- The app runs on the same kind of Mac it was built on (Apple Silicon or Intel). Built on Apple Silicon, it needs macOS 12 Monterey or newer, because the bundled ffmpeg does.
 - It isn't signed with an Apple Developer ID, so the first time it's opened macOS says it can't verify it. Click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Only needed once.
 
 ## ⚙️ Settings
