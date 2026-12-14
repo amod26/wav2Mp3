@@ -31,13 +31,14 @@ if [ -z "$PY" ]; then
   PY=$(find_python) || stop "Python still isn't installed, so the app can't open."
 fi
 
-# The window uses macOS's own toolkit through PyObjC. It is installed once into a
-# private folder, so nothing changes in the rest of your Python setup.
+# The window uses macOS's own toolkit through PyObjC, and imageio-ffmpeg brings a
+# standalone ffmpeg. Both go once into a private folder, so nothing changes in
+# the rest of your Python setup.
 VENV="$HOME/Library/Application Support/WAV to MP3/venv"
-if ! "$VENV/bin/python" -c "import AppKit" 2>/dev/null; then
+if ! "$VENV/bin/python" -c "import AppKit, imageio_ffmpeg" 2>/dev/null; then
   echo "Setting up (first time only, needs internet)…"
   "$PY" -m venv --clear "$VENV" \
-    && "$VENV/bin/python" -m pip install --quiet --upgrade pip pyobjc-framework-Cocoa \
+    && "$VENV/bin/python" -m pip install --quiet --upgrade pip pyobjc-framework-Cocoa imageio-ffmpeg \
     || stop "Setup failed. Check the internet connection and try again."
 fi
 

@@ -58,6 +58,11 @@ def find_ffmpeg():
         Path("/usr/local/bin/ffmpeg"),                # Homebrew, Intel
         Path("/opt/local/bin/ffmpeg"),                # MacPorts
     ]
+    try:                                              # installed by "Open WAV to MP3.command"
+        import imageio_ffmpeg
+        candidates.append(Path(imageio_ffmpeg.get_ffmpeg_exe()))
+    except Exception:
+        pass
     for c in candidates:
         if c.is_file() and os.access(c, os.X_OK):
             return str(c)
@@ -449,7 +454,8 @@ def run_ui():
                 except Exception as e:
                     post("finished", [f"❌ Something went wrong: {e}"])
 
-            threading.Thread(target=worker, daemon=True).start()
+            self.worker = threading.Thread(target=worker, daemon=True)
+            self.worker.start()
 
         @objc.python_method
         def handle(self, kind, data):
@@ -494,6 +500,7 @@ def run_ui():
                 return False
             STOP.set()
             subprocess.run(["pkill", "-P", str(os.getpid())])   # stop running ffmpegs
+            self.worker.join(timeout=10)              # let them remove their .part files
             self.busy = False
             return True
 

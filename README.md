@@ -45,7 +45,7 @@ To stop early, close the window or press ⌘Q and confirm. Files not yet started
 
 ## ▶️ Run it without building
 
-Double-click **`Open WAV to MP3.command`**. The first time, it installs Python from python.org if the Mac has none, and sets up the window toolkit (PyObjC) in a private folder. After that it opens straight away.
+Double-click **`Open WAV to MP3.command`**. The first time, it installs Python from python.org if the Mac has none, and sets up the window toolkit (PyObjC) and a standalone ffmpeg in a private folder. After that it opens straight away.
 
 ## 🔨 Build the app
 
@@ -89,7 +89,7 @@ They use a fake ffmpeg, so no audio files or ffmpeg install are needed.
 | ------- | --- |
 | "Apple could not verify…" on first open | **System Settings → Privacy & Security → Open Anyway** |
 | "The window needs PyObjC" | Open it with `Open WAV to MP3.command`, or run `python3 -m pip install pyobjc-framework-Cocoa` |
-| "ffmpeg not found" | Only when running the script directly: `brew install ffmpeg`. The built app has its own. |
+| "ffmpeg not found" | Only when running `wav2mp3_app.py` by hand: `brew install ffmpeg`. The built app and the launcher bring their own. |
 | "No WAV files found" | Check the folder. Subfolders are included; hidden `._` files and WAVs inside app/project packages are skipped on purpose. |
 | A file shows `ERROR` (in red) | The file isn't valid audio. Its WAV is kept. |
 | A WAV was skipped | Its MP3 already exists and delete is off. With delete on, the MP3 is re-made first. |
