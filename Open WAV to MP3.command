@@ -38,7 +38,7 @@ VENV="$HOME/Library/Application Support/WAV to MP3/venv"
 if ! "$VENV/bin/python" -c "import AppKit, imageio_ffmpeg" 2>/dev/null; then
   echo "Setting up (first time only, needs internet)…"
   "$PY" -m venv --clear "$VENV" \
-    && "$VENV/bin/python" -m pip install --quiet --upgrade pip pyobjc-framework-Cocoa imageio-ffmpeg \
+    && "$VENV/bin/python" -m pip install --quiet --upgrade --only-binary imageio-ffmpeg pip pyobjc-framework-Cocoa imageio-ffmpeg \
     || stop "Setup failed. Check the internet connection and try again."
 fi
 

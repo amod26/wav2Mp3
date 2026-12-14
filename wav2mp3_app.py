@@ -542,7 +542,9 @@ def build_app():
     # 1. Private environment with the build tools (nothing installed system-wide).
     run([sys.executable, "-m", "venv", env])
     py = env / "bin" / "python"
-    run([py, "-m", "pip", "install", "--quiet", "--upgrade",
+    # --only-binary: imageio-ffmpeg's source package has no ffmpeg in it, and pip
+    # falls back to it on Macs too old for the newest ready-built one.
+    run([py, "-m", "pip", "install", "--quiet", "--upgrade", "--only-binary", "imageio-ffmpeg",
          "pip", "pyinstaller", "imageio-ffmpeg", "pyobjc-framework-Cocoa"])
 
     # 2. A self-contained ffmpeg for this Mac (only uses macOS's own libraries).
@@ -563,6 +565,7 @@ def build_app():
     run([py, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
          "--name", APP_NAME, "--osx-bundle-identifier", "com.local.wav2mp3",
          "--add-binary", f"{ffmpeg}:.",
+         "--exclude-module", "imageio_ffmpeg",       # its ffmpeg would be a second copy
          "--distpath", dist, "--workpath", work, "--specpath", work,
          Path(__file__).resolve()])
 
